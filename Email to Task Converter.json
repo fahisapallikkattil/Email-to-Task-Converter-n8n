@@ -1,0 +1,147 @@
+{
+  "name": "Email to Task Converter",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e2557343-a671-404b-be6c-3b356c0d4f17",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nYRED5izP0g4UlPS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7cf0df16-afd0-4c37-9f5e-1e0a703ac8c4",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "=urgent",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "96384ad6-b4a1-4373-954d-38d16ea30309",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "3a1a824e-1fef-80e7-8cd0-000b4fe22e5b",
+          "mode": "list",
+          "cachedResultName": "Tasks",
+          "cachedResultUrl": "https://app.notion.com/p/3a1a824e1fef80b99f41d8d807a454a8"
+        },
+        "title": "={{ $json.Subject }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Status|select",
+              "selectValue": "To do"
+            },
+            {
+              "key": "Email From|rich_text",
+              "textContent": "={{ $json.From }}"
+            },
+            {
+              "key": "Notes|rich_text",
+              "textContent": "={{ $json.snippet }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "d9c40a5f-b99f-410a-b1f4-984872c1bd80",
+      "name": "Create a database page",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "4Qlj24DUbgCDNoLq",
+          "name": "Notion account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4c0aff5d-8d45-48b0-8f7a-937adab74737",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fdc055e8dd4de58e5b2e37b367404363635ce6c25a83e2961572529c34058d5e"
+  },
+  "nodeGroups": [],
+  "id": "G1Roxfgg6xuYGzsK",
+  "tags": []
+}
